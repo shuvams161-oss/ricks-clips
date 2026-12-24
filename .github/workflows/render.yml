@@ -1,18 +1,22 @@
-name: Render hook in the cloud
+name: Render in the cloud
 
 on:
   workflow_dispatch:
     inputs:
       look:
-        description: "Look: v1 = 4 s tutorial hook, final = Opening"
+        description: "Look: v1 = 4 s tutorial hook, final = Opening, bridge = Why Some Bridges Have Giant Metal Balls"
         type: choice
-        options: [v1, final]
-        default: v1
+        options: [v1, final, bridge]
+        default: bridge
       scale:
         description: "Scale: 1 = 1080x1920 (full), 0.5 = 540x960 (fast test)"
         type: choice
         options: ["1", "0.5"]
         default: "1"
+      frames:
+        description: "Optional frame range, e.g. 0-140 (partial render for validation)"
+        type: string
+        default: ""
 
 jobs:
   render:
@@ -30,17 +34,27 @@ jobs:
 
       - name: Collision check
         run: |
-          if [ "${{ inputs.look }}" = "v1" ]; then
+          if [ "${{ inputs.look }}" = "bridge" ]; then
+            npm run collisions -- bridge
+          elif [ "${{ inputs.look }}" = "v1" ]; then
             npm run collisions -- v1
           else
             npm run collisions
           fi
 
-      - name: Render Hook
+      - name: Render
         id: render
         run: |
-          if [ "${{ inputs.look }}" = "v1" ]; then PROPS="--props=v1.json"; else PROPS="--props=final.json"; fi
-          npx remotion render src/index.ts Hook out/hook.mp4 --scale=${{ inputs.scale }} $PROPS --gl=swangle --concurrency=4 --timeout=180000
+          if [ "${{ inputs.look }}" = "bridge" ]; then
+            COMP="Bridge"; OUT="out/bridge.mp4"; SHEET="out/bridge_sheet.png";
+          elif [ "${{ inputs.look }}" = "v1" ]; then
+            COMP="Hook"; OUT="out/hook.mp4"; SHEET="out/hook_sheet.png"; PROPS="--props=v1.json";
+          else
+            COMP="Hook"; OUT="out/hook.mp4"; SHEET="out/hook_sheet.png"; PROPS="--props=final.json";
+          fi
+          FRAMES=""
+          if [ -n "${{ inputs.frames }}" ]; then FRAMES="--frames=${{ inputs.frames }}"; fi
+          npx remotion render src/index.ts $COMP $OUT --scale=${{ inputs.scale }} $PROPS $FRAMES --gl=swangle --concurrency=4 --timeout=180000
 
       - uses: actions/setup-python@v5
         with:
@@ -53,20 +67,23 @@ jobs:
 
       - name: Still-frame check
         if: always() && steps.render.outcome == 'success'
-        run: python checks/still_frame.py out/hook.mp4
+        run: |
+          if [ "${{ inputs.look }}" = "bridge" ]; then python checks/still_frame.py out/bridge.mp4; else python checks/still_frame.py out/hook.mp4; fi
 
       - name: Smooth-camera check
         if: always() && steps.render.outcome == 'success'
-        run: python checks/smooth_camera.py out/hook.mp4
+        run: |
+          if [ "${{ inputs.look }}" = "bridge" ]; then python checks/smooth_camera.py out/bridge.mp4; else python checks/smooth_camera.py out/hook.mp4; fi
 
       - name: Contact sheet
         if: always() && steps.render.outcome == 'success'
-        run: python checks/contact_sheet.py out/hook.mp4 out/hook_sheet.png 0.5 800 4
+        run: |
+          if [ "${{ inputs.look }}" = "bridge" ]; then python checks/contact_sheet.py out/bridge.mp4 out/bridge_sheet.png 1.25 1080 8; else python checks/contact_sheet.py out/hook.mp4 out/hook_sheet.png 0.5 800 4; fi
 
       - uses: actions/upload-artifact@v4
         if: always() && steps.render.outcome == 'success'
         with:
-          name: hook-render
+          name: ${{ inputs.look }}-render
           path: |
-            out/hook.mp4
-            out/hook_sheet.png
+            out/*.mp4
+            out/*_sheet.png
