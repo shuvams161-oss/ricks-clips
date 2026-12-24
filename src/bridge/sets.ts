@@ -112,7 +112,7 @@ export function setTowerRoom() {
   const gold = lam("#d9a23a", painted("#d9a23a", 64, 64, 2));
   for (const yy of [2.4, 8.2]) group.add(inkBox(7.2, 0.26, 0.3, gold, 0, yy, -7.8));
   for (const xx of [-3.5, 3.5]) group.add(inkBox(0.26, 6.1, 0.3, gold, xx, 5.3, -7.8));
-  const rain = wind(16, { x0: -3.1, x1: 3.1, y0: 2.7, y1: 8.0, z0: -7.7, z1: -7.6, speed: 16, color: "#d7e8ff", len: 0.55, vertical: true });
+  const rain = wind(24, { x0: -3.1, x1: 3.1, y0: 2.7, y1: 8.0, z0: -7.7, z1: -7.6, speed: 24, color: "#d7e8ff", len: 0.55, vertical: true });
   group.add(rain.group);
   // ceiling ring
   const ring = new THREE.Mesh(new THREE.TorusGeometry(4.6, 0.14, 8, 40), lam("#54688a")); ring.rotation.x = Math.PI / 2; ring.position.y = 10.4; group.add(ink(ring, 50));
