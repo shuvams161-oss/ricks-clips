@@ -75,23 +75,23 @@ export function direct(f: number, W: World, cam: THREE.Camera, p: ShotProps = DE
   const LAUGH0 = IMPACT + 6;                             // the laugh starts as soon as the captain freezes
   W.swordsman.setFace(f < DROP ? "smug" : f < LAUGH0 ? "angry" : "grin");
   const laugh = f > LAUGH0 ? Math.abs(Math.sin((f - LAUGH0) * 0.55)) : 0; // he laughs: the whole body bounces
-  W.swordsman.update(cam, { armR: [up + (down - up) * h + 0.05 * wobble(f, IMPACT), 0.05 - 0.45 * h], armL: [0.3 + 0.75 * laugh, 0.9 + 0.40 * laugh], lean: -0.04 * h - 0.05 * laugh, sy: 1 + 0.045 * laugh, headTilt: 0.15 * laugh, yaw: -0.5 });
+  W.swordsman.update(cam, { armR: [up + (down - up) * h + 0.05 * wobble(f, IMPACT), 0.05 - 0.45 * h], armL: [0.3 + 0.8 * laugh, 0.9 + 0.55 * laugh], lean: -0.04 * h - 0.05 * laugh, sy: 1 + 0.045 * laugh, headTilt: 0.18 * laugh, yaw: -0.5 });
   W.sword.rotation.z = 0.05 * wobble(f, IMPACT, 0.8, 9);
 
   // CAPTAIN (protagonist): chewing from f0 (mid-action), freezes, pulls his head in like a turtle, then looks smug into the lens
   const chew = f < IMPACT && Math.floor(f / 6) % 2 === 0;   // faster chew: a new mouthful every 0.2 s
   const cw = f < IMPACT ? Math.max(0, Math.sin(f * 0.9)) : 0; // the hand brings each mouthful up
-  const SHOCK_END = IMPACT + 28;                            // he stops being shocked and turns smug earlier
+  const SHOCK_END = IMPACT + 26;                            // he stops being shocked and turns smug earlier
   const face: Face = f < IMPACT ? (chew ? "chew" : "calm") : f < SHOCK_END ? "shock" : "smug";
   W.captain.setFace(face);
   const turtle = f < IMPACT ? 0 : hit(f, IMPACT - 2, { antic: 2, act: 2, settle: 8, dip: 0, over: 0.3 });
   const relax = f > SHOCK_END - 4 ? span(f, SHOCK_END - 4, SHOCK_END + 4) : 0; // the shock lets go: arms come down, head lifts, he turns to the lens
-  const fling = turtle * (1 - 0.7 * relax);
+  const fling = turtle * (1 - 0.85 * relax);
   W.captain.update(cam, {
-    headDrop: 0.72 * turtle - 0.30 * relax,
+    headDrop: 0.72 * turtle - 0.45 * relax,
     sy: f < IMPACT ? 1 + 0.075 * Math.sin(f * 0.9) : 1 - 0.10 * turtle,
     armL: [-0.15 - 0.55 * fling, 1.3 + 0.8 * fling], armR: f < IMPACT ? [0.15 + 0.10 * cw, -1.3 - 0.3 * cw] : [0.15 + 0.55 * fling, -1.3 - 0.8 * fling],
-    headTilt: f < IMPACT ? 0.13 * Math.sin(f * 0.45) : 0.04 * idle(f, 2) + (f > SHOCK_END ? 0.10 * Math.sin(clamp((f - SHOCK_END) / 8) * Math.PI) : 0), // chewing makes the head rock; one smug nod when he turns to the lens
+    headTilt: f < IMPACT ? 0.13 * Math.sin(f * 0.45) : 0.04 * idle(f, 2) + (f > SHOCK_END ? 0.16 * Math.sin(clamp((f - SHOCK_END) / 8) * Math.PI) : 0), // chewing makes the head rock; one smug nod when he turns to the lens
     yaw: 1.4 * p.bodyTurn, // the bodyTurn prop: 0 = facing you (the designed shot)
   });
 
