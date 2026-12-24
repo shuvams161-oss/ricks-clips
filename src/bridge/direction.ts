@@ -36,7 +36,7 @@ const shotAt = (f: number) => SHOTS.find((s) => f >= s.f0 && f < s.f1) ?? SHOTS[
 
 type CamDef = { p0: [number, number, number]; p1: [number, number, number]; l0: [number, number, number]; l1: [number, number, number] };
 const CAM: Record<ShotId, CamDef> = {
-  S1a: { p0: [5.2, 2.5, 7.4], p1: [3.6, 2.1, 5.6], l0: [-1.6, 3.4, -3.5], l1: [-2.0, 4.4, -4.5] },
+  S1a: { p0: [5.5, 2.7, 8.0], p1: [3.3, 2.0, 5.0], l0: [-1.6, 3.4, -3.5], l1: [-2.0, 4.4, -4.5] },
   S1b: { p0: [2.6, 3.9, 7.6], p1: [1.5, 3.6, 6.1], l0: [0.4, 3.4, 0], l1: [0.1, 3.6, 0] },
   S2: { p0: [2.4, 2.4, 10.3], p1: [1.4, 2.2, 8.2], l0: [0.7, 3.1, 0], l1: [0.6, 2.9, 0] },
   S3: { p0: [2.0, 5.0, 30.0], p1: [0.8, 4.5, 24.0], l0: [0, 5.5, 0], l1: [0, 5.2, 0] },
@@ -127,7 +127,7 @@ function act(id: ShotId, f: number, W: BridgeWorld, cam: THREE.Camera) {
     show(g, taipei.guidePos);
     const faces: Face[] = ["grin", "smug", "grin", "calm", "grin"];
     g.setFace(faces[Math.floor(f / 10) % faces.length]);
-    g.update(cam, { armR: [3.0 + 0.3 * Math.sin(f * 0.5), 0.35 + 0.2 * Math.sin(f * 0.5)], armL: [-0.7 - 0.5 * Math.sin(f * 0.5 + 1), 0.65], lean: -0.1 + 0.1 * Math.sin(f * 0.45), sy: bob(0.55, 0, 0.07), headTilt: 0.22 * Math.sin(f * 0.4), yaw: 0.22 });
+    g.update(cam, { armR: [3.1 + 0.35 * Math.sin(f * 0.55), 0.4 + 0.22 * Math.sin(f * 0.55)], armL: [-0.75 - 0.55 * Math.sin(f * 0.55 + 1), 0.7], lean: -0.12 + 0.12 * Math.sin(f * 0.48), sy: bob(0.6, 0, 0.08), headTilt: 0.25 * Math.sin(f * 0.42), yaw: 0.24 });
   } else if (id === "S1b") {
     on = towerRoom.group;
     towerRoom.piv.rotation.z = 0.35 * Math.sin(f * 0.2);
