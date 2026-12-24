@@ -36,9 +36,9 @@ const shotAt = (f: number) => SHOTS.find((s) => f >= s.f0 && f < s.f1) ?? SHOTS[
 
 type CamDef = { p0: [number, number, number]; p1: [number, number, number]; l0: [number, number, number]; l1: [number, number, number] };
 const CAM: Record<ShotId, CamDef> = {
-  S1a: { p0: [5.2, 2.5, 7.4], p1: [3.6, 2.1, 5.6], l0: [-1.6, 3.4, -3.5], l1: [-2.0, 4.4, -4.5] },
-  S1b: { p0: [2.6, 3.9, 7.6], p1: [1.5, 3.6, 6.1], l0: [0.4, 3.4, 0], l1: [0.1, 3.6, 0] },
-  S2: { p0: [2.4, 2.4, 10.3], p1: [1.4, 2.2, 8.2], l0: [0.7, 3.1, 0], l1: [0.6, 2.9, 0] },
+  S1a: { p0: [5.8, 2.8, 8.2], p1: [3.2, 2.0, 5.0], l0: [-1.8, 3.6, -3.8], l1: [-2.2, 4.6, -4.8] },
+  S1b: { p0: [3.0, 4.2, 8.2], p1: [1.3, 3.4, 5.6], l0: [0.4, 3.4, 0], l1: [0.1, 3.6, 0] },
+  S2: { p0: [2.8, 2.8, 11.0], p1: [1.2, 2.0, 7.8], l0: [0.7, 3.1, 0], l1: [0.6, 2.9, 0] },
   S3: { p0: [2.0, 5.0, 30.0], p1: [0.8, 4.5, 24.0], l0: [0, 5.5, 0], l1: [0, 5.2, 0] },
   S4: { p0: [2.4, 2.0, 8.6], p1: [1.6, 1.8, 7.4], l0: [0.8, 3.2, 0], l1: [0.7, 3.3, 0] },
   S5: { p0: [2.6, 3.5, 8.2], p1: [1.9, 3.2, 6.4], l0: [1.0, 3.6, 0], l1: [0.85, 3.4, 0] },
@@ -123,19 +123,19 @@ function act(id: ShotId, f: number, W: BridgeWorld, cam: THREE.Camera) {
 
   if (id === "S1a") {
     on = taipei.group;
-    taipei.piv.rotation.z = 0.22 * Math.sin(f * 0.2);
+    taipei.piv.rotation.z = 0.35 * Math.sin(f * 0.35);
     show(g, taipei.guidePos);
     const faces: Face[] = ["grin", "smug", "grin", "calm", "grin"];
     g.setFace(faces[Math.floor(f / 10) % faces.length]);
-    g.update(cam, { armR: [2.5 + 0.16 * Math.sin(f * 0.32), 0.22 + 0.1 * Math.sin(f * 0.32)], armL: [-0.35 - 0.3 * Math.sin(f * 0.32 + 1), 0.5], lean: -0.05 + 0.05 * Math.sin(f * 0.36), sy: bob(0.42, 0, 0.045), headTilt: 0.1 * Math.sin(f * 0.3), yaw: 0.15 });
+    g.update(cam, { armR: [2.8 + 0.25 * Math.sin(f * 0.4), 0.3 + 0.15 * Math.sin(f * 0.4)], armL: [-0.6 - 0.4 * Math.sin(f * 0.4 + 1), 0.6], lean: -0.08 + 0.08 * Math.sin(f * 0.42), sy: bob(0.5, 0, 0.06), headTilt: 0.18 * Math.sin(f * 0.36), yaw: 0.2 });
   } else if (id === "S1b") {
     on = towerRoom.group;
-    towerRoom.piv.rotation.z = 0.22 * Math.sin(f * 0.135);
+    towerRoom.piv.rotation.z = 0.32 * Math.sin(f * 0.22);
     towerRoom.rain.update(f, 1);
   } else if (id === "S2") {
     on = towerRoom.group;
-    const amp = lerp(0.085, 0.135, span(f, s0("S2") + 70, s0("S2") + 130));
-    towerRoom.piv.rotation.z = amp * Math.sin(f * 0.12);
+    const amp = lerp(0.12, 0.2, span(f, s0("S2") + 70, s0("S2") + 130));
+    towerRoom.piv.rotation.z = amp * Math.sin(f * 0.16);
     towerRoom.rain.update(f, 1);
     show(g, towerRoom.guidePos);
     const calm = f < s0("S2") + 40, shockT = f >= s0("S2") + 40 && f < s0("S2") + 105;
