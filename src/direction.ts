@@ -70,21 +70,25 @@ export function direct(f: number, W: World, cam: THREE.Camera, p: ShotProps = DE
   W.set.setLampX(p.lampX);
   // SWORDSMAN: katana held high, anticipation, 2-frame drop, stops at the captain's neck, the tip wobbles
   const h = hit(f, DROP, { antic: 5, act: 2, settle: 9, dip: 0.18, over: 0.06 });
-  const up = 3.0 + 0.14 * Math.sin(f * 0.35);              // held overhead, swaying to threaten
+  const up = 3.0 + 0.20 * Math.sin(f * 0.42);              // held overhead, swaying to threaten
   const down = 5.4;                                      // points left: the blade stops level in front of the captain's chest, under his chin
-  W.swordsman.setFace(f < DROP ? "smug" : f < DROP + 30 ? "angry" : "grin");
-  const laugh = f > IMPACT + 12 ? Math.abs(Math.sin((f - IMPACT - 12) * 0.55)) : 0; // he laughs: shoulders bounce
-  W.swordsman.update(cam, { armR: [up + (down - up) * h + 0.05 * wobble(f, IMPACT), 0.05 - 0.45 * h], armL: [0.3 + 0.25 * laugh, 0.9], lean: -0.04 * h - 0.05 * laugh, sy: 1 + 0.035 * laugh, yaw: -0.5 });
+  const LAUGH0 = IMPACT + 6;                             // the laugh starts as soon as the captain freezes
+  W.swordsman.setFace(f < DROP ? "smug" : f < LAUGH0 ? "angry" : "grin");
+  const laugh = f > LAUGH0 ? Math.abs(Math.sin((f - LAUGH0) * 0.55)) : 0; // he laughs: the whole body bounces
+  W.swordsman.update(cam, { armR: [up + (down - up) * h + 0.05 * wobble(f, IMPACT), 0.05 - 0.45 * h], armL: [0.3 + 0.5 * laugh, 0.9 + 0.25 * laugh], lean: -0.04 * h - 0.05 * laugh, sy: 1 + 0.055 * laugh, headTilt: 0.10 * laugh, yaw: -0.5 });
   W.sword.rotation.z = 0.05 * wobble(f, IMPACT, 0.8, 9);
 
   // CAPTAIN (protagonist): chewing from f0 (mid-action), freezes, pulls his head in like a turtle, then looks smug into the lens
-  const chew = f < IMPACT && Math.floor(f / 8) % 2 === 0;
-  const face: Face = f < IMPACT ? (chew ? "chew" : "calm") : f < IMPACT + 40 ? "shock" : "smug";
+  const chew = f < IMPACT && Math.floor(f / 6) % 2 === 0;   // faster chew: a new mouthful every 0.2 s
+  const cw = f < IMPACT ? Math.max(0, Math.sin(f * 0.9)) : 0; // the hand brings each mouthful up
+  const SHOCK_END = IMPACT + 28;                            // he stops being shocked and turns smug earlier
+  const face: Face = f < IMPACT ? (chew ? "chew" : "calm") : f < SHOCK_END ? "shock" : "smug";
   W.captain.setFace(face);
   const turtle = f < IMPACT ? 0 : hit(f, IMPACT - 2, { antic: 2, act: 2, settle: 8, dip: 0, over: 0.3 });
   W.captain.update(cam, {
-    headDrop: 0.55 * turtle - (f > IMPACT + 22 ? 0.12 * span(f, IMPACT + 22, IMPACT + 30) : 0), sy: f < IMPACT ? 1 + 0.045 * Math.sin(f * 0.8) : 1 - 0.06 * turtle,
-    armL: [-0.15 - 0.35 * turtle, 1.3 + 0.6 * turtle], armR: [0.15 + 0.35 * turtle, -1.3 - 0.6 * turtle], headTilt: f < IMPACT ? 0.09 * Math.sin(f * 0.4) : 0.04 * idle(f, 2), // chewing makes the head rock
+    headDrop: 0.72 * turtle - (f > SHOCK_END - 4 ? 0.16 * span(f, SHOCK_END - 4, SHOCK_END + 4) : 0),
+    sy: f < IMPACT ? 1 + 0.075 * Math.sin(f * 0.9) : 1 - 0.10 * turtle + (f > SHOCK_END ? 0.03 * Math.sin((f - SHOCK_END) * 0.55) : 0),
+    armL: [-0.15 - 0.55 * turtle, 1.3 + 0.8 * turtle], armR: f < IMPACT ? [0.15 + 0.10 * cw, -1.3 - 0.3 * cw] : [0.15 + 0.55 * turtle, -1.3 - 0.8 * turtle], headTilt: f < IMPACT ? 0.13 * Math.sin(f * 0.45) : 0.04 * idle(f, 2), // chewing makes the head rock
     yaw: 1.4 * p.bodyTurn, // the bodyTurn prop: 0 = facing you (the designed shot)
   });
 
