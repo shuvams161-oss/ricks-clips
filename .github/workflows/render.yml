@@ -52,11 +52,11 @@ jobs:
           ffmpeg -version > /dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
 
       - name: Still-frame check
-        if: steps.render.outcome == 'success'
+        if: always() && steps.render.outcome == 'success'
         run: python checks/still_frame.py out/hook.mp4
 
       - name: Smooth-camera check
-        if: steps.render.outcome == 'success'
+        if: always() && steps.render.outcome == 'success'
         run: python checks/smooth_camera.py out/hook.mp4
 
       - name: Contact sheet

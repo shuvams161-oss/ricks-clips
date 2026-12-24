@@ -75,7 +75,7 @@ export function direct(f: number, W: World, cam: THREE.Camera, p: ShotProps = DE
   const LAUGH0 = IMPACT + 6;                             // the laugh starts as soon as the captain freezes
   W.swordsman.setFace(f < DROP ? "smug" : f < LAUGH0 ? "angry" : "grin");
   const laugh = f > LAUGH0 ? Math.abs(Math.sin((f - LAUGH0) * 0.55)) : 0; // he laughs: the whole body bounces
-  W.swordsman.update(cam, { armR: [up + (down - up) * h + 0.05 * wobble(f, IMPACT), 0.05 - 0.45 * h], armL: [0.3 + 0.55 * laugh, 0.9 + 0.30 * laugh], lean: -0.04 * h - 0.05 * laugh, sy: 1 + 0.04 * laugh, headTilt: 0.12 * laugh, yaw: -0.5 });
+  W.swordsman.update(cam, { armR: [up + (down - up) * h + 0.05 * wobble(f, IMPACT), 0.05 - 0.45 * h], armL: [0.3 + 0.75 * laugh, 0.9 + 0.40 * laugh], lean: -0.04 * h - 0.05 * laugh, sy: 1 + 0.045 * laugh, headTilt: 0.15 * laugh, yaw: -0.5 });
   W.sword.rotation.z = 0.05 * wobble(f, IMPACT, 0.8, 9);
 
   // CAPTAIN (protagonist): chewing from f0 (mid-action), freezes, pulls his head in like a turtle, then looks smug into the lens
@@ -85,10 +85,12 @@ export function direct(f: number, W: World, cam: THREE.Camera, p: ShotProps = DE
   const face: Face = f < IMPACT ? (chew ? "chew" : "calm") : f < SHOCK_END ? "shock" : "smug";
   W.captain.setFace(face);
   const turtle = f < IMPACT ? 0 : hit(f, IMPACT - 2, { antic: 2, act: 2, settle: 8, dip: 0, over: 0.3 });
+  const relax = f > SHOCK_END - 4 ? span(f, SHOCK_END - 4, SHOCK_END + 4) : 0; // the shock lets go: arms come down, head lifts, he turns to the lens
+  const fling = turtle * (1 - 0.7 * relax);
   W.captain.update(cam, {
-    headDrop: 0.72 * turtle - (f > SHOCK_END - 4 ? 0.16 * span(f, SHOCK_END - 4, SHOCK_END + 4) : 0),
+    headDrop: 0.72 * turtle - 0.30 * relax,
     sy: f < IMPACT ? 1 + 0.075 * Math.sin(f * 0.9) : 1 - 0.10 * turtle,
-    armL: [-0.15 - 0.55 * turtle, 1.3 + 0.8 * turtle], armR: f < IMPACT ? [0.15 + 0.10 * cw, -1.3 - 0.3 * cw] : [0.15 + 0.55 * turtle, -1.3 - 0.8 * turtle],
+    armL: [-0.15 - 0.55 * fling, 1.3 + 0.8 * fling], armR: f < IMPACT ? [0.15 + 0.10 * cw, -1.3 - 0.3 * cw] : [0.15 + 0.55 * fling, -1.3 - 0.8 * fling],
     headTilt: f < IMPACT ? 0.13 * Math.sin(f * 0.45) : 0.04 * idle(f, 2) + (f > SHOCK_END ? 0.10 * Math.sin(clamp((f - SHOCK_END) / 8) * Math.PI) : 0), // chewing makes the head rock; one smug nod when he turns to the lens
     yaw: 1.4 * p.bodyTurn, // the bodyTurn prop: 0 = facing you (the designed shot)
   });
