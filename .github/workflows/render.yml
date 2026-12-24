@@ -37,9 +37,10 @@ jobs:
           fi
 
       - name: Render Hook
+        id: render
         run: |
           if [ "${{ inputs.look }}" = "v1" ]; then PROPS="--props=v1.json"; else PROPS="--props=final.json"; fi
-          npx remotion render src/index.ts Hook out/hook.mp4 --scale=${{ inputs.scale }} $PROPS --gl=swangle --concurrency=4
+          npx remotion render src/index.ts Hook out/hook.mp4 --scale=${{ inputs.scale }} $PROPS --gl=swangle --concurrency=4 --timeout=180000
 
       - uses: actions/setup-python@v5
         with:
@@ -51,17 +52,19 @@ jobs:
           ffmpeg -version > /dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
 
       - name: Still-frame check
+        if: steps.render.outcome == 'success'
         run: python checks/still_frame.py out/hook.mp4
 
       - name: Smooth-camera check
+        if: steps.render.outcome == 'success'
         run: python checks/smooth_camera.py out/hook.mp4
 
       - name: Contact sheet
-        if: always()
+        if: always() && steps.render.outcome == 'success'
         run: python checks/contact_sheet.py out/hook.mp4 out/hook_sheet.png 0.5 800 4
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.render.outcome == 'success'
         with:
           name: hook-render
           path: |
